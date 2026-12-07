@@ -40,3 +40,38 @@ Built a tool-calling AI research assistant in Python using LangChain and a local
 - [`ai-agents/tool.py`](ai-agents/tool.py) — DuckDuckGo web search (`search_tool`) and Wikipedia (`search_tool_wiki`) tool setup
 - [`ai-agents/requirements.txt`](ai-agents/requirements.txt) — Python dependencies for the AI agents project
 
+### Day 3 — December 7, 2026 (Java OOP, Lambdas & Spring Boot REST API)
+
+Practiced Java abstraction, ordering, and lambdas, and built a Spring Boot REST API with in-memory CRUD operations and `MockMvc` integration tests.
+
+**Topics Covered:**
+- **Abstract Classes & Constructors:** Defined an abstract `BankAccount` class with constructor initialization, concrete `deposit` logic, and an abstract `withdraw` method implemented by `SavingsAccount` with `super(...)` and minimum balance validation
+- **Object Ordering & Lambdas:** Implemented `Comparable<Student>` (`compareTo` with `Integer.compare`) for `Collections.sort`, and created a `Runnable` task using lambda syntax
+- **Spring Boot Project Setup:** Configured a Maven Spring Boot `4.2.0` project targeting Java 27 (`spring-boot-starter-webmvc`, `spring-boot-starter-webmvc-test`)
+- **REST Controllers & Service Layer:** Built `HelloController` (`GET /hello`) and `StudentController` (`/api/students` `POST`, `GET`, `GET /{Id}`, `PUT /{id}`, `DELETE /{id}`) backed by `StudentService` (`@Service`) with an in-memory `ArrayList`, auto-incrementing IDs, and `IllegalArgumentException` checks
+- **Integration Testing:** Verified `POST /api/students`, `GET /api/students/1`, and `GET /hello` using `@SpringBootTest` and `MockMvc`
+
+**Files Added:**
+- [`java/Day-3/main.java`](java/Day-3/main.java) — `BankAccount`/`SavingsAccount` abstraction demo, `Comparable<Student>` sorting, and `Runnable` lambda
+- [`java/springboot-demo/pom.xml`](java/springboot-demo/pom.xml) — Maven build configuration for Spring Boot 4.2.0 and Java 27
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/SpringbootDemoApplication.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/SpringbootDemoApplication.java) — Spring Boot application entry point
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/controller/HelloController.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/controller/HelloController.java) — Sample `/hello` REST controller
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/controller/StudentController.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/controller/StudentController.java) — CRUD REST endpoints under `/api/students`
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/model/Student.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/model/Student.java) — `Student` POJO (`id`, `name`, `email`)
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/service/StudentService.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/service/StudentService.java) — In-memory student storage and CRUD business logic
+- [`java/springboot-demo/src/test/java/com/example/springboot_demo/controller/StudentControllerTest.java`](java/springboot-demo/src/test/java/com/example/springboot_demo/controller/StudentControllerTest.java) — `@SpringBootTest` + `MockMvc` endpoint tests
+
+### Day 4 — December 8, 2026 (LangGraph Project Setup & Notebook Basics)
+
+Initialized the `langGraph` Python workspace with `uv` and started a Jupyter notebook for environment configuration and local Ollama connectivity.
+
+**Topics Covered:**
+- **`uv` Environment & Dependencies:** Set up a Python `>=3.12` package structure (`pyproject.toml`, `uv.lock`, exported `requirements.txt`) with `langchain-core`, `langchain-ollama`, `langchain-openai`, `dotenv`, and `ipykernel`
+- **Notebook Env & Local LLM Testing:** Added `.env` validation (`MODEL`, `BASE_URL`, `API_KEY`) via `dotenv.load_dotenv()` and tested `ChatOllama` (`gemma4:e4b` at `http://localhost:11434/v1`) with connection error handling
+
+**Files Added:**
+- [`langGraph/pyproject.toml`](langGraph/pyproject.toml) — `uv` project configuration and dependencies
+- [`langGraph/requirements.txt`](langGraph/requirements.txt) — Exported pinned dependencies from `uv`
+- [`langGraph/src/langgraph/__init__.py`](langGraph/src/langgraph/__init__.py) — Package entry point
+- [`langGraph/1_basics.ipynb`](langGraph/1_basics.ipynb) — Initial notebook for `.env` verification and `ChatOllama` invocation
+
