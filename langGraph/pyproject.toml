@@ -1,5 +1,5 @@
 [project]
-name = "langgraph"
+name = "langgraph-bootcamp"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
@@ -12,6 +12,7 @@ dependencies = [
     "langchain-core>=1.9.2",
     "langchain-ollama>=1.2.0",
     "langchain-openai>=1.8.8",
+    "langgraph>=1.3.0",
 ]
 
 [project.scripts]
