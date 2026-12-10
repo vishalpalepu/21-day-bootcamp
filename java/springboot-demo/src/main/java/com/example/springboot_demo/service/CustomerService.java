@@ -1,42 +1,38 @@
 package com.example.springboot_demo.service;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.example.springboot_demo.repository.CustomerRepository;
+import com.example.springboot_demo.Entity.Customer;
 import org.springframework.stereotype.Service;
 
-import com.example.springboot_demo.model.Customer;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 public class CustomerService {
-    private final List<Customer> customers = new ArrayList<>();
 
-    private Long nextId = 1L;
+    private final CustomerRepository customerRepository;
+
+    public CustomerService(CustomerRepository customerRepository) {
+        this.customerRepository = customerRepository;
+    }
 
     public Customer createCustomer(Customer customer) {
-        if (customer == null) {
-            throw new IllegalArgumentException("the Customer data is empty");
-        }
-        Customer new_customer = customer.withId(nextId++);
-        customers.add(new_customer);
-        return new_customer;
+        return customerRepository.save(customer);
     }
 
     public List<Customer> getAllCustomers() {
-        return customers;
+        return customerRepository.findAll();
     }
 
-    public Customer getCustomerById(Long id) {
-        if (id == null) {
-            throw new IllegalArgumentException("Id Should not be Empty");
-        }
-
-        return customers.stream().filter(cus -> cus.id().equals(id)).findFirst().orElse(null);
+    public Optional<Customer> getCustomerById(Long id) {
+        return customerRepository.findById(id);
     }
 
-    public boolean deleteCustomer(Long id) {
-        if (id == null) {
-            throw new IllegalArgumentException("Id should not be null");
-        }
-        return customers.removeIf(customer -> customer.id().equals(id));
+    public void deleteCustomer(Long id) {
+        customerRepository.deleteById(id);
+    }
+
+    public boolean existsById(Long id) {
+        return customerRepository.existsById(id);
     }
 }

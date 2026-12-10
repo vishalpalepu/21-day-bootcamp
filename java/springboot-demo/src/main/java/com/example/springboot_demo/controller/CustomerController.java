@@ -1,7 +1,8 @@
 package com.example.springboot_demo.controller;
 
 import com.example.springboot_demo.service.CustomerService;
-import com.example.springboot_demo.model.Customer;
+import com.example.springboot_demo.Entity.Customer;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,11 +25,8 @@ public class CustomerController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Customer> getCustomerById(@PathVariable Long id) {
-        Customer customer = customerService.getCustomerById(id);
-        if (customer == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(customer);
+        return customerService.getCustomerById(id).map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
@@ -39,10 +37,12 @@ public class CustomerController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCustomer(@PathVariable Long id) {
-        boolean deleted = customerService.deleteCustomer(id);
-        if (!deleted) {
+
+        if (!customerService.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
+        customerService.deleteCustomer(id);
+
         return ResponseEntity.noContent().build();
     }
 
