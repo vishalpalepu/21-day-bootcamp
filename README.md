@@ -75,3 +75,55 @@ Initialized the `langGraph` Python workspace with `uv` and started a Jupyter not
 - [`langGraph/src/langgraph/__init__.py`](langGraph/src/langgraph/__init__.py) — Package entry point
 - [`langGraph/1_basics.ipynb`](langGraph/1_basics.ipynb) — Initial notebook for `.env` verification and `ChatOllama` invocation
 
+### Day 5 — December 9, 2026 (LangGraph StateGraph, Pydantic Schemas & Messages)
+
+Built and visualized LangGraph workflows in Jupyter notebooks using `TypedDict`, Pydantic `BaseModel`, and LangChain message objects backed by local `ChatOllama` (`gemma4:e4b`).
+
+**Topics Covered:**
+- **Package & Dependency Fix:** Renamed the Python package from `langgraph` to `langgraph-bootcamp` to avoid shadowing the `langgraph` library import, added `langgraph>=1.3.0` to `pyproject.toml`, and organized notebooks under `langGraph/Notebooks/`
+- **Basic `StateGraph` with `TypedDict`:** Defined a `TypedDict` state schema (`name`, `message`), built a `welcome` node invoking `ChatOllama`, wired `START -> welcome -> END`, visualized the graph with `draw_mermaid_png()`, and ran `first_graph.invoke(...)`
+- **Multi-Node Workflow with Pydantic `BaseModel`:** Created a validated `BaseModel` state schema (`topic`, `post`, `curated_post` with `Field` descriptions) and chained two LLM nodes (`create_post -> curate_post`, calling `model_dump()` on state) to draft a LinkedIn post and curate it into respectful Gen-Z slang
+- **Manual Message History:** Built a `messages_manual` state graph passing `HumanMessage` input and appending `AIMessage` responses across `create_post` and `curate_post` nodes
+
+**Files Added / Updated:**
+- [`langGraph/pyproject.toml`](langGraph/pyproject.toml) & [`langGraph/uv.lock`](langGraph/uv.lock) — Renamed project to `langgraph-bootcamp` and added `langgraph>=1.3.0`
+- [`langGraph/src/langgraph_bootcamp/__init__.py`](langGraph/src/langgraph_bootcamp/__init__.py) — Renamed package directory to prevent import shadowing
+- [`langGraph/Notebooks/1_basics.ipynb`](langGraph/Notebooks/1_basics.ipynb) — Single-node `TypedDict` `StateGraph` with Mermaid visualization and execution
+- [`langGraph/Notebooks/2_Pydantic.ipynb`](langGraph/Notebooks/2_Pydantic.ipynb) — Two-node Pydantic `BaseModel` workflow (`create_post` -> `curate_post`)
+- [`langGraph/Notebooks/3_messages.ipynb`](langGraph/Notebooks/3_messages.ipynb) — Message-list state graph using `HumanMessage` and `AIMessage`
+
+### Day 6 — December 10, 2026 (Spring Data JPA, PostgreSQL & REST Persistence)
+
+Connected the Spring Boot application to PostgreSQL using Spring Data JPA and migrated the `Customer` API from an in-memory list to persistent database storage.
+
+**Topics Covered:**
+- **PostgreSQL & JPA Configuration:** Added `spring-boot-starter-data-jpa` and the `postgresql` runtime driver in Maven, and configured the `banking_db` datasource, `spring.jpa.hibernate.ddl-auto=update`, and Hibernate SQL logging
+- **JPA Entity Mapping:** Created the `Customer` entity (`@Entity`, `@Table(name = "customers")`) with `@Id`, `@GeneratedValue(strategy = GenerationType.IDENTITY)`, `name`, `email`, `phone`, and a no-argument constructor
+- **Spring Data JPA Repositories:** Learned why repositories must be `interface`s extending `JpaRepository<Customer, Long>` (never `class`es, no mutable instance fields, and no method bodies or redundant CRUD signatures), inheriting `save`, `findAll`, `findById` (`Optional<Customer>`), `existsById`, `deleteById`, and `count` automatically at runtime
+- **Service & Controller Wiring:** Replaced in-memory list storage in `CustomerService` with `CustomerRepository` (returning `Optional<Customer>` on lookup and `boolean` on `existsById` + `deleteById`), and updated `CustomerController` (`/api/customer`) to return `ResponseEntity` status codes (`201 Created`, `200 OK`, `204 No Content`, `404 Not Found`)
+
+**Files Added / Updated:**
+- [`java/springboot-demo/pom.xml`](java/springboot-demo/pom.xml) — Added `spring-boot-starter-data-jpa` and `postgresql` dependencies
+- [`java/springboot-demo/src/main/resources/application.properties`](java/springboot-demo/src/main/resources/application.properties) — Configured PostgreSQL datasource (`banking_db`) and JPA Hibernate properties
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/Entity/Customer.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/Entity/Customer.java) — JPA `Customer` entity mapped to the `customers` table
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/repository/CustomerRepository.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/repository/CustomerRepository.java) — `JpaRepository<Customer, Long>` repository interface
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/service/CustomerService.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/service/CustomerService.java) — Database-backed CRUD service using `CustomerRepository`
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/controller/CustomerController.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/controller/CustomerController.java) — REST endpoints under `/api/customer` using `Entity.Customer` and proper HTTP status codes
+
+### Day 7 — December 11, 2026 (JPA `@ManyToOne` Relationships, Account API & Docker PostgreSQL)
+
+Extended the Spring Boot banking domain with an `Account` entity linked to `Customer`, wired its repository/service/controller layers, and updated datasource configuration for Docker PostgreSQL.
+
+**Topics Covered:**
+- **Docker PostgreSQL Port Configuration:** Updated `spring.datasource.url` to `jdbc:postgresql://localhost:5433/banking_db` so the app connects to the containerized PostgreSQL instance without conflicting with the local Windows PostgreSQL 17 service on port `5432`
+- **JPA `@ManyToOne` Relationship & Monetary Precision:** Mapped the `Account` entity (`@Entity`, `@Table(name = "accounts")`) with unique `accountNumber`, `BigDecimal balance` (`precision = 15, scale = 2`), and a lazy `@ManyToOne(fetch = FetchType.LAZY)` foreign key (`@JoinColumn(name = "customer_id", nullable = false)`) pointing to `Customer`
+- **Multi-Repository Service Logic:** Created `AccountRepository` (`JpaRepository<Account, Long>`) and `AccountService` injecting both `AccountRepository` and `CustomerRepository` to verify the owning `Customer` exists before saving an `Account`, plus lookup, existence check, and delete operations
+- **Account REST API:** Built `AccountController` under `/api/accounts` supporting `GET`, `GET /{id}`, `POST /api/accounts?customerId=...` (`@RequestParam Long customerId` + `@RequestBody Account`, returning `201 Created`), and `DELETE /{id}` (`204 No Content` / `404 Not Found`)
+
+**Files Added / Updated:**
+- [`java/springboot-demo/src/main/resources/application.properties`](java/springboot-demo/src/main/resources/application.properties) — Pointed PostgreSQL datasource URL to `localhost:5433/banking_db`
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/Entity/Account.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/Entity/Account.java) — `Account` JPA entity with `BigDecimal` balance and `@ManyToOne` `Customer` association
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/repository/AccountRepository.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/repository/AccountRepository.java) — `JpaRepository<Account, Long>` interface
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/service/AccountService.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/service/AccountService.java) — Service linking `Account` to `Customer` and handling CRUD operations
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/controller/AccountController.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/controller/AccountController.java) — `/api/accounts` REST endpoints (`GET`, `POST`, `DELETE`)
+
