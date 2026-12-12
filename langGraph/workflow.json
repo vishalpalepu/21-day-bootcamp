@@ -1,0 +1,43 @@
+{
+  "version": "1.0",
+  "name": "langgraph-bootcamp-workflow",
+  "tasks": [
+    {
+      "id": "lock-check",
+      "description": "Verify uv.lock matches pyproject.toml",
+      "executable": "uv",
+      "arguments": ["lock", "--check"],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "sync",
+      "description": "Sync project dependencies in .venv",
+      "executable": "uv",
+      "arguments": ["sync", "--locked"],
+      "dependencies": ["lock-check"],
+      "timeout_ms": 300000
+    },
+    {
+      "id": "compile-check",
+      "description": "Compile-check Python sources in src",
+      "executable": "uv",
+      "arguments": ["run", "--no-sync", "python", "-m", "compileall", "src"],
+      "dependencies": ["sync"],
+      "timeout_ms": 120000
+    },
+    {
+      "id": "smoke-test",
+      "description": "Import langgraph_bootcamp and run main()",
+      "executable": "uv",
+      "arguments": [
+        "run",
+        "--no-sync",
+        "python",
+        "-c",
+        "import langgraph_bootcamp; langgraph_bootcamp.main()"
+      ],
+      "dependencies": ["compile-check"],
+      "timeout_ms": 60000
+    }
+  ]
+}
