@@ -1,7 +1,12 @@
 package com.example.springboot_demo.controller;
 
 import com.example.springboot_demo.service.CustomerService;
+
+import jakarta.validation.Valid;
+
 import com.example.springboot_demo.Entity.Customer;
+import com.example.springboot_demo.dto.request.request;
+import com.example.springboot_demo.dto.response.response;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,19 +24,19 @@ public class CustomerController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Customer>> getAllCustomers() {
+    public ResponseEntity<List<response>> getAllCustomers() {
         return ResponseEntity.ok(customerService.getAllCustomers());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Customer> getCustomerById(@PathVariable Long id) {
+    public ResponseEntity<response> getCustomerById(@PathVariable Long id) {
         return customerService.getCustomerById(id).map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public ResponseEntity<Customer> createCustomer(@RequestBody Customer customer) {
-        Customer created = customerService.createCustomer(customer);
+    public ResponseEntity<response> createCustomer(@Valid @RequestBody request request) {
+        response created = customerService.createCustomer(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 

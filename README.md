@@ -127,21 +127,30 @@ Extended the Spring Boot banking domain with an `Account` entity linked to `Cust
 - [`java/springboot-demo/src/main/java/com/example/springboot_demo/service/AccountService.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/service/AccountService.java) — Service linking `Account` to `Customer` and handling CRUD operations
 - [`java/springboot-demo/src/main/java/com/example/springboot_demo/controller/AccountController.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/controller/AccountController.java) — `/api/accounts` REST endpoints (`GET`, `POST`, `DELETE`)
 
-### Day 9 — December 13, 2026 (LangChain Prompts, Tool Binding & LangGraph ReAct Agent)
+### Day 9 — December 13, 2026 (LangGraph ReAct Agent, Spring Boot DTOs, Bean Validation & Global Exception Handling)
 
 *(Skipped Day 8 — no work completed.)*
 
-Explored prompt templates, LCEL chains, custom and community tools, tool binding with local Ollama (`gemma4:e4b`), and building a ReAct agent loop in LangGraph.
+Explored prompt templates, LCEL chains, custom and community tools, tool binding with local Ollama (`gemma4:e4b`), and building a ReAct agent loop in LangGraph — then refactored the Spring Boot `Customer` API to use Request/Response DTOs, Jakarta Bean Validation, and centralized `@RestControllerAdvice` error handling.
 
 **Topics Covered:**
 - **Prompt Templates & LCEL Chains:** Built `ChatPromptTemplate.from_messages()` with `system`/`human` roles and chained prompts to `ChatOllama` using `my_prompt | llm`
 - **Built-in & Custom Tools:** Configured `DuckDuckGoSearchRun` / `DuckDuckGoSearchResults` and `WikipediaQueryRun` (`WikipediaAPIWrapper`), and defined custom `@tool` functions (`personal_info`, `multiply`, `search_tool` / `wiki_search_tool`) with type hints and docstrings
 - **Tool Binding & Execution Loop:** Bound tools to `ChatOllama` (`gemma4:e4b` via `llm.bind_tools(tools)`), inspected `response.tool_calls`, and executed tool calls manually with `ToolMessage`
 - **LangGraph ReAct Agent:** Structured a `StateGraph` (`graph_schema` `TypedDict`) with `llm_node`, `tool_node`, and `is_tool_call` conditional routing between model reasoning and tool execution
+- **DTO Pattern & Layer Mapping:** Decoupled API payloads from the JPA `Customer` entity by introducing `request` and `response` DTOs, and added `mapToEntity` / `mapToResponse` mappers in `CustomerService` across `createCustomer`, `getAllCustomers`, and `getCustomerById`
+- **Bean Validation (`spring-boot-starter-validation`):** Added `spring-boot-starter-validation` to Maven, annotated `request` fields with `@NotBlank`, `@Size`, `@Email`, and `@Pattern` (10-digit phone), and enabled payload validation on `POST /api/customer` using `@Valid`
+- **Global Exception Handling:** Built `GlobalExceptionHandler` (`@RestControllerAdvice`) with `@ExceptionHandler(MethodArgumentNotValidException.class)` to extract field validation messages and return `400 Bad Request` responses
 
-**Files Added:**
+**Files Added / Updated:**
 - [`langGraph/Notebooks/4_prompt.ipynb`](langGraph/Notebooks/4_prompt.ipynb) — `ChatPromptTemplate` and LCEL `prompt | llm` chain demo
 - [`langGraph/Notebooks/5_Tools&Binding.ipynb`](langGraph/Notebooks/5_Tools&Binding.ipynb) — Community/custom tools, `llm.bind_tools()`, and `ToolMessage` loop
 - [`langGraph/Notebooks/ReAct.ipynb`](langGraph/Notebooks/ReAct.ipynb) — LangGraph ReAct agent with `llm_node`, `tool_node`, and `is_tool_call` routing
+- [`java/springboot-demo/pom.xml`](java/springboot-demo/pom.xml) — Added `spring-boot-starter-validation` dependency
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/dto/request/request.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/dto/request/request.java) — Validated customer request DTO (`name`, `email`, `phone`)
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/dto/response/response.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/dto/response/response.java) — Customer response DTO (`id`, `name`, `email`, `phone`)
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/exception/GlobalExceptionHandler.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/exception/GlobalExceptionHandler.java) — `@RestControllerAdvice` validation exception handler returning `400 Bad Request`
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/service/CustomerService.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/service/CustomerService.java) — DTO-to-entity and entity-to-DTO mapping across `CustomerService` methods
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/controller/CustomerController.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/controller/CustomerController.java) — Updated `/api/customer` endpoints to use `@Valid request` and `response` DTOs
 
 
