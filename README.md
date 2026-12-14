@@ -153,4 +153,30 @@ Explored prompt templates, LCEL chains, custom and community tools, tool binding
 - [`java/springboot-demo/src/main/java/com/example/springboot_demo/service/CustomerService.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/service/CustomerService.java) — DTO-to-entity and entity-to-DTO mapping across `CustomerService` methods
 - [`java/springboot-demo/src/main/java/com/example/springboot_demo/controller/CustomerController.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/controller/CustomerController.java) — Updated `/api/customer` endpoints to use `@Valid request` and `response` DTOs
 
+### Day 10 — December 14, 2026 (Spring Boot Fund Transfers & Error Responses; LangGraph Parallelization & Conditional Routing)
+
+Upgraded the Spring Boot banking API with DTOs for accounts, structured `ErrorResponse` handling, and atomic `@Transactional` fund transfers — and built parallel fan-out and conditional-routing workflows in LangGraph (alongside a runnable Python module).
+
+**Topics Covered:**
+- **Account & Transfer DTOs (Spring Boot):** Renamed customer DTOs to `CustomerRequest`/`CustomerResponse`, standardized entity package naming (`entity.Customer`, `entity.Account`), added `AccountRequest` (with `@NotBlank`, `@Size`, `@DecimalMin`, `@Digits` validation) and `AccountResponse`, and created `TransferRequest` (`fromAccountId`, `toAccountId`, `amount` >= `0.01`)
+- **Domain Exceptions & Structured `ErrorResponse`:** Added `CustomerNotFoundException`, `AccountNotFoundException`, and `InsufficientBalanceException`, introduced `ErrorResponse` (`status`, `error`, `messages`), and expanded `GlobalExceptionHandler` (`@RestControllerAdvice`) to handle validation, not-found (`404`), insufficient balance / illegal argument (`400`), and fallback (`500`) errors consistently
+- **Transactional Fund Transfer API:** Updated `CustomerService` and `AccountService` to return DTOs and throw domain exceptions, and implemented `@Transactional` `transferMoney(TransferRequest)` (checking distinct accounts, validating balance via `BigDecimal.compareTo`, and debiting/crediting atomically) exposed at `POST /api/accounts/transfer`
+- **LangGraph ReAct Streaming (`6_ReAct.ipynb`):** Organized and executed the ReAct agent (`MessagesPlaceholder`, `tool_map`, `ToolMessage`) with live `gemma4:e4b` tool calls (`search`)
+- **LangGraph Parallelization (`7_Parallization.ipynb`):** Built a fan-out `StateGraph` (`START` → `create_post_Linkedin`, `create_post_insta`, `create_post_x` → `END`) using a Pydantic `graph_schema` to generate platform-specific posts in parallel
+- **LangGraph Conditional Router (`8_Router.ipynb` & `router.py`):** Built a classifier-and-router `StateGraph` using `llm.with_structured_output()` (`llm_schema` / `RouteDecision`) in `decider_node`, conditional routing via `add_conditional_edges`, and extracted an equivalent modular CLI script (`src/langgraph_bootcamp/router.py`)
+
+**Files Added / Updated:**
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/dto/request/CustomerRequest.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/dto/request/CustomerRequest.java) & [`CustomerResponse.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/dto/response/CustomerResponse.java) — Renamed customer request/response DTOs
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/dto/request/AccountRequest.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/dto/request/AccountRequest.java) & [`AccountResponse.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/dto/response/AccountResponse.java) — Validated account DTOs
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/dto/request/TransferRequest.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/dto/request/TransferRequest.java) — Validated fund transfer request DTO
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/dto/response/ErrorResponse.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/dto/response/ErrorResponse.java) — Standard API error payload (`status`, `error`, `messages`)
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/exception/GlobalExceptionHandler.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/exception/GlobalExceptionHandler.java) — Centralized handlers for validation, `CustomerNotFoundException`, `AccountNotFoundException`, `InsufficientBalanceException`, `IllegalArgumentException`, and generic exceptions
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/service/AccountService.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/service/AccountService.java) & [`AccountController.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/controller/AccountController.java) — DTO mapping, domain exceptions, and `@Transactional` `POST /api/accounts/transfer` endpoint
+- [`java/springboot-demo/src/main/java/com/example/springboot_demo/service/CustomerService.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/service/CustomerService.java) & [`CustomerController.java`](java/springboot-demo/src/main/java/com/example/springboot_demo/controller/CustomerController.java) — Updated to `CustomerRequest`/`CustomerResponse` and `CustomerNotFoundException`
+- [`langGraph/Notebooks/6_ReAct.ipynb`](langGraph/Notebooks/6_ReAct.ipynb) — Updated ReAct notebook (renamed from `ReAct.ipynb`) with live tool-calling stream
+- [`langGraph/Notebooks/7_Parallization.ipynb`](langGraph/Notebooks/7_Parallization.ipynb) — Parallel multi-platform post generation `StateGraph`
+- [`langGraph/Notebooks/8_Router.ipynb`](langGraph/Notebooks/8_Router.ipynb) — Structured-output classifier and conditional routing `StateGraph`
+- [`langGraph/src/langgraph_bootcamp/router.py`](langGraph/src/langgraph_bootcamp/router.py) — Standalone Python module equivalent of `8_Router.ipynb`
+
+
 
