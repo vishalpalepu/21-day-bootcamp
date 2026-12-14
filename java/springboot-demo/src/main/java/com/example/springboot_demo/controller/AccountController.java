@@ -2,6 +2,7 @@ package com.example.springboot_demo.controller;
 
 import com.example.springboot_demo.service.AccountService;
 import com.example.springboot_demo.dto.request.AccountRequest;
+import com.example.springboot_demo.dto.request.TransferRequest;
 import com.example.springboot_demo.dto.response.AccountResponse;
 import jakarta.validation.Valid;
 
@@ -43,6 +44,12 @@ public class AccountController {
     public ResponseEntity<Void> deleteAccount(@PathVariable Long id) {
         accountService.deleteAccountById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/transfer")
+    public ResponseEntity<String> transferMoney(@Valid @RequestBody TransferRequest transferRequest) {
+        accountService.transferMoney(transferRequest);
+        return ResponseEntity.ok("Transfer successful");
     }
 
 }

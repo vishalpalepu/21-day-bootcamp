@@ -47,7 +47,7 @@ public class GlobalExceptionHandler {
         }
 
         @ExceptionHandler(AccountNotFoundException.class)
-        public ResponseEntity<ErrorResponse> handleValidationException(
+        public ResponseEntity<ErrorResponse> handleAccountNotFoundException(
                         AccountNotFoundException exception) {
 
                 ErrorResponse errorResponse = new ErrorResponse(
@@ -58,5 +58,40 @@ public class GlobalExceptionHandler {
                 return ResponseEntity
                                 .status(HttpStatus.NOT_FOUND)
                                 .body(errorResponse);
+        }
+
+        @ExceptionHandler(InsufficientBalanceException.class)
+        public ResponseEntity<ErrorResponse> handleInsufficientBalanceException(
+                        InsufficientBalanceException exception) {
+                return buildErrorResponse(
+                                HttpStatus.BAD_REQUEST,
+                                "Insufficient Balance",
+                                List.of(exception.getMessage()));
+        }
+
+        @ExceptionHandler(IllegalArgumentException.class)
+        public ResponseEntity<ErrorResponse> handleIllegalArgumentException(
+                        IllegalArgumentException exception) {
+                return buildErrorResponse(
+                                HttpStatus.BAD_REQUEST,
+                                "Invalid Request",
+                                List.of(exception.getMessage()));
+        }
+
+        @ExceptionHandler(Exception.class)
+        public ResponseEntity<ErrorResponse> handleGenericException(Exception exception) {
+                return buildErrorResponse(
+                                HttpStatus.INTERNAL_SERVER_ERROR,
+                                "Internal Server Error",
+                                List.of("An unexpected error occurred"));
+        }
+
+        private ResponseEntity<ErrorResponse> buildErrorResponse(
+                        HttpStatus status,
+                        String error,
+                        List<String> messages) {
+                return ResponseEntity
+                                .status(status)
+                                .body(new ErrorResponse(status.value(), error, messages));
         }
 }

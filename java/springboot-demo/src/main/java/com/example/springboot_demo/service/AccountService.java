@@ -3,16 +3,18 @@ package com.example.springboot_demo.service;
 import com.example.springboot_demo.repository.AccountRepository;
 import com.example.springboot_demo.repository.CustomerRepository;
 import com.example.springboot_demo.dto.request.AccountRequest;
+import com.example.springboot_demo.dto.request.TransferRequest;
 import com.example.springboot_demo.dto.response.AccountResponse;
 import com.example.springboot_demo.entity.Account;
 import com.example.springboot_demo.entity.Customer;
 import com.example.springboot_demo.exception.AccountNotFoundException;
 import com.example.springboot_demo.exception.CustomerNotFoundException;
+import com.example.springboot_demo.exception.InsufficientBalanceException;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class AccountService {
@@ -59,6 +61,31 @@ public class AccountService {
 
     public boolean existsById(Long id) {
         return accountRepository.existsById(id);
+    }
+
+    @Transactional
+    public void transferMoney(TransferRequest transferRequest) {
+        if (transferRequest.getFromAccountId()
+                .equals(transferRequest.getToAccountId())) {
+            throw new IllegalArgumentException(
+                    "Source and destination accounts must be different");
+        }
+
+        Account senderAccount = accountRepository.findById(transferRequest.getFromAccountId())
+                .orElseThrow(() -> new AccountNotFoundException(transferRequest.getFromAccountId()));
+        Account receiverAccount = accountRepository.findById(transferRequest.getToAccountId())
+                .orElseThrow(() -> new AccountNotFoundException(transferRequest.getToAccountId()));
+
+        if (senderAccount.getBalance().compareTo(transferRequest.getAmount()) < 0) {
+            throw new InsufficientBalanceException();
+        }
+
+        senderAccount.setBalance(senderAccount.getBalance().subtract(transferRequest.getAmount()));
+
+        // if (!false) // to test the transactionnal
+        // throw new RuntimeException("Simulated failure after debit");
+        receiverAccount.setBalance(receiverAccount.getBalance().add(transferRequest.getAmount()));
+
     }
 
     private Account mapToEntity(AccountRequest accountRequest) {
