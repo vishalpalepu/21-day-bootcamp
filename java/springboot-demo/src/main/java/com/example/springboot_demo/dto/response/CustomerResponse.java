@@ -1,15 +1,15 @@
 package com.example.springboot_demo.dto.response;
 
-public class response {
+public class CustomerResponse {
     private Long id;
     private String name;
     private String email;
     private String phone;
 
-    public response() {
+    public CustomerResponse() {
     }
 
-    public response(Long id, String name, String email, String phone) {
+    public CustomerResponse(Long id, String name, String email, String phone) {
         this.id = id;
         this.name = name;
         this.email = email;

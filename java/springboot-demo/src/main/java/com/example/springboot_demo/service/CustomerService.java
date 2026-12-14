@@ -1,9 +1,10 @@
 package com.example.springboot_demo.service;
 
 import com.example.springboot_demo.repository.CustomerRepository;
-import com.example.springboot_demo.Entity.Customer;
-import com.example.springboot_demo.dto.request.request;
-import com.example.springboot_demo.dto.response.response;
+import com.example.springboot_demo.entity.Customer;
+import com.example.springboot_demo.dto.request.CustomerRequest;
+import com.example.springboot_demo.dto.response.CustomerResponse;
+import com.example.springboot_demo.exception.CustomerNotFoundException;
 
 import org.springframework.stereotype.Service;
 
@@ -15,27 +16,28 @@ public class CustomerService {
 
     private final CustomerRepository customerRepository;
 
-    // 1. Accept request -> Map to Entity -> Save -> Map back to
+    // 1. Accept CustomerRequest -> Map to Entity -> Save -> Map back to
     // response
     public CustomerService(CustomerRepository customerRepository) {
         this.customerRepository = customerRepository;
     }
 
-    public response createCustomer(request request) {
-        Customer customer = mapToEntity(request);
+    public CustomerResponse createCustomer(CustomerRequest customerRequest) {
+        Customer customer = mapToEntity(customerRequest);
         Customer savedCustomer = customerRepository.save(customer);
         return mapToResponse(savedCustomer);
     }
 
-    public List<response> getAllCustomers() {
+    public List<CustomerResponse> getAllCustomers() {
         return customerRepository.findAll()
                 .stream()
                 .map(this::mapToResponse)
                 .toList();
     }
 
-    public Optional<response> getCustomerById(Long id) {
-        return customerRepository.findById(id).map(this::mapToResponse);
+    public CustomerResponse getCustomerById(Long id) {
+        Customer customer = customerRepository.findById(id).orElseThrow(() -> new CustomerNotFoundException(id));
+        return mapToResponse(customer);
     }
 
     public void deleteCustomer(Long id) {
@@ -46,17 +48,17 @@ public class CustomerService {
         return customerRepository.existsById(id);
     }
 
-    private Customer mapToEntity(request request) {
+    private Customer mapToEntity(CustomerRequest customerRequest) {
         Customer customer = new Customer();
 
-        customer.setName(request.getName());
-        customer.setEmail(request.getEmail());
-        customer.setPhone(request.getPhone());
+        customer.setName(customerRequest.getName());
+        customer.setEmail(customerRequest.getEmail());
+        customer.setPhone(customerRequest.getPhone());
         return customer;
     }
 
-    private response mapToResponse(Customer customer) {
-        response response = new response();
+    private CustomerResponse mapToResponse(Customer customer) {
+        CustomerResponse response = new CustomerResponse();
 
         response.setId(customer.getId());
         response.setName(customer.getName());

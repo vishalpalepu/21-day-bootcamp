@@ -1,7 +1,9 @@
 package com.example.springboot_demo.controller;
 
 import com.example.springboot_demo.service.AccountService;
-import com.example.springboot_demo.Entity.Account;
+import com.example.springboot_demo.dto.request.AccountRequest;
+import com.example.springboot_demo.dto.response.AccountResponse;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -20,32 +22,26 @@ public class AccountController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Account>> getALlAccounts() {
+    public ResponseEntity<List<AccountResponse>> getAllAccounts() {
         return ResponseEntity.ok(accountService.getAllAccounts());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Account> getAccountById(@PathVariable Long id) {
-        return accountService.getAccountById(id).map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<AccountResponse> getAccountById(@PathVariable Long id) {
+        return ResponseEntity.ok(accountService.getAccountById(id));
     }
 
     @PostMapping
-    public ResponseEntity<Account> createAccount(
+    public ResponseEntity<AccountResponse> createAccount(
             @RequestParam Long customerId,
-            @RequestBody Account account) {
+            @Valid @RequestBody AccountRequest accountRequest) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(accountService.createAccount(customerId, account));
+                .body(accountService.createAccount(customerId, accountRequest));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteAccount(@PathVariable Long id) {
-
-        if (!accountService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
         accountService.deleteAccountById(id);
-
         return ResponseEntity.noContent().build();
     }
 

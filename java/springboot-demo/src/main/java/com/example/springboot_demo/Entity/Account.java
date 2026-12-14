@@ -1,4 +1,4 @@
-package com.example.springboot_demo.Entity;
+package com.example.springboot_demo.entity;
 
 import java.math.BigDecimal;
 

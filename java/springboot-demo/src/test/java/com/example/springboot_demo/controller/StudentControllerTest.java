@@ -18,41 +18,41 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 class StudentControllerTest {
 
-    @Autowired
-    private WebApplicationContext webApplicationContext;
+        @Autowired
+        private WebApplicationContext webApplicationContext;
 
-    private MockMvc mockMvc;
+        private MockMvc mockMvc;
 
-    @BeforeEach
-    void setUp() {
-        mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
-    }
+        @BeforeEach
+        void setUp() {
+                mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        }
 
-    @Test
-    void createAndFetchStudent() throws Exception {
-        String payload = """
-                {
-                  "name": "Vishal",
-                  "email": "vishal@example.com"
-                }
-                """;
+        @Test
+        void createAndFetchStudent() throws Exception {
+                String payload = """
+                                {
+                                  "name": "Vishal",
+                                  "email": "vishal@example.com"
+                                }
+                                """;
 
-        mockMvc.perform(post("/api/students")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(payload))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.name").value("Vishal"))
-                .andExpect(jsonPath("$.email").value("vishal@example.com"));
+                mockMvc.perform(post("/api/students")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(payload))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.id").value(1))
+                                .andExpect(jsonPath("$.name").value("Vishal"))
+                                .andExpect(jsonPath("$.email").value("vishal@example.com"));
 
-        mockMvc.perform(get("/api/students/1"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.name").value("Vishal"))
-                .andExpect(jsonPath("$.email").value("vishal@example.com"));
+                mockMvc.perform(get("/api/students/1"))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.id").value(1))
+                                .andExpect(jsonPath("$.name").value("Vishal"))
+                                .andExpect(jsonPath("$.email").value("vishal@example.com"));
 
-        mockMvc.perform(get("/hello"))
-                .andExpect(status().isOk())
-                .andExpect(content().string("My first Spring Boot application!"));
-    }
+                mockMvc.perform(get("/hello"))
+                                .andExpect(status().isOk())
+                                .andExpect(content().string("My first Spring Boot application!"));
+        }
 }

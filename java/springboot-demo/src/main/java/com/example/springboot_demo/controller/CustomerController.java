@@ -4,9 +4,8 @@ import com.example.springboot_demo.service.CustomerService;
 
 import jakarta.validation.Valid;
 
-import com.example.springboot_demo.Entity.Customer;
-import com.example.springboot_demo.dto.request.request;
-import com.example.springboot_demo.dto.response.response;
+import com.example.springboot_demo.dto.request.CustomerRequest;
+import com.example.springboot_demo.dto.response.CustomerResponse;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,30 +23,24 @@ public class CustomerController {
     }
 
     @GetMapping
-    public ResponseEntity<List<response>> getAllCustomers() {
+    public ResponseEntity<List<CustomerResponse>> getAllCustomers() {
         return ResponseEntity.ok(customerService.getAllCustomers());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<response> getCustomerById(@PathVariable Long id) {
-        return customerService.getCustomerById(id).map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<CustomerResponse> getCustomerById(@PathVariable Long id) {
+        return ResponseEntity.ok(customerService.getCustomerById(id));
     }
 
     @PostMapping
-    public ResponseEntity<response> createCustomer(@Valid @RequestBody request request) {
-        response created = customerService.createCustomer(request);
+    public ResponseEntity<CustomerResponse> createCustomer(@Valid @RequestBody CustomerRequest customerRequest) {
+        CustomerResponse created = customerService.createCustomer(customerRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCustomer(@PathVariable Long id) {
-
-        if (!customerService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
         customerService.deleteCustomer(id);
-
         return ResponseEntity.noContent().build();
     }
 

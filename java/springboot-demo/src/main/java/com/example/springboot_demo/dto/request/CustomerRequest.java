@@ -2,7 +2,7 @@ package com.example.springboot_demo.dto.request;
 
 import jakarta.validation.constraints.*;
 
-public class request {
+public class CustomerRequest {
 
     @NotBlank(message = "Name is Required")
     @Size(min = 3, max = 25, message = "Name should be between 3 and 25 characters")
@@ -16,7 +16,7 @@ public class request {
     @Pattern(regexp = "^[0-9]{10}$", message = "Phone number must contain exactly 10 digits")
     private String phone;
 
-    request() {
+    CustomerRequest() {
     }
 
     // we can't use directly on Repository - becuase the CustomerRepository uses
@@ -24,7 +24,7 @@ public class request {
     // Not a DTO object which just holds the data by controller
     // -> so we use a mapper / mapping to convert it into in Customer Object
     // DTO is used to transfer data between layers cleanly and securely
-    public request(String name, String email, String phone) {
+    public CustomerRequest(String name, String email, String phone) {
         this.name = name;
         this.email = email;
         this.phone = phone;
